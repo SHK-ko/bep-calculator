@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>손익분기점(BEP) 계산기 · 컨설팅 리포트</title>
+<style>
+:root{
+  --bg:#070a08;--card:#0f1512;--card2:#0b100d;
+  --ink:#e9f5ec;--ink2:#8fa396;--ink3:#7a8e82;
+  --line:#1e2823;--line2:#161d19;
+  --neon:#39ff14;--neon2:#a6ff00;--soft:rgba(57,255,20,.10);
+  --grad:linear-gradient(135deg,#39ff14 0%,#a6ff00 100%);
+  --red:#ff3b5c;--orange:#ff7a29;--amber:#ffd426;
+  --sh1:0 1px 2px rgba(0,0,0,.6), 0 12px 30px -16px rgba(0,0,0,.9);
+  --glow:0 0 0 1px rgba(57,255,20,.30), 0 14px 36px -14px rgba(57,255,20,.40);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:
+    radial-gradient(1000px 500px at 86% -10%, rgba(57,255,20,.10) 0%, rgba(57,255,20,0) 62%),
+    radial-gradient(820px 440px at 2% 104%, rgba(166,255,0,.07) 0%, rgba(166,255,0,0) 60%),
+    var(--bg);
+  background-attachment:fixed;color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+  font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100%;
+}
+::selection{background:rgba(57,255,20,.28);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0a0e0b}
+::-webkit-scrollbar-thumb{background:#1e2823;border-radius:6px;border:2px solid #0a0e0b}
+::-webkit-scrollbar-thumb:hover{background:#2b3a32}
+.app{max-width:1180px;margin:0 auto;padding:26px 22px 40px;display:flex;flex-direction:column;min-height:100vh}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 22px -2px rgba(57,255,20,.75)}
+.brand h1{font-size:16.5px;font-weight:800;margin:0;letter-spacing:-.02em}
+.brand p{font-size:11px;color:var(--neon);margin:2px 0 0;font-weight:800;letter-spacing:.14em;opacity:.75}
+.ghost{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink2);padding:8px 14px;
+  border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.ghost:hover{border-color:var(--neon);color:var(--neon);box-shadow:0 0 18px -6px rgba(57,255,20,.8)}
+
+/* steps */
+.steps{display:flex;align-items:center;margin-bottom:22px;background:rgba(255,255,255,.025);
+  border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:var(--sh1);overflow-x:auto}
+.st{display:flex;align-items:center;gap:9px;padding:4px 10px;border:none;background:none;cursor:pointer;
+  font-family:inherit;white-space:nowrap;border-radius:10px;transition:.15s}
+.st:hover{background:rgba(57,255,20,.06)}
+.st .dot{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;flex:0 0 25px;font-size:11.5px;
+  font-weight:800;background:#151d19;color:var(--ink3);transition:.22s;border:1px solid var(--line)}
+.st .lb{font-size:12.5px;font-weight:700;color:var(--ink3);transition:.22s}
+.st.done .dot{background:var(--soft);color:var(--neon);border-color:rgba(57,255,20,.35)}
+.st.done .lb{color:var(--ink2)}
+.st.on .dot{background:var(--grad);color:#06110a;border-color:transparent;box-shadow:0 0 18px -1px rgba(57,255,20,.85)}
+.st.on .lb{color:var(--ink)}
+.bar{flex:1;height:2px;background:var(--line);min-width:14px;border-radius:2px;position:relative;overflow:hidden}
+.bar span{position:absolute;inset:0;background:var(--grad);transform:scaleX(0);transform-origin:left;
+  transition:.4s cubic-bezier(.4,0,.2,1);box-shadow:0 0 10px rgba(57,255,20,.7)}
+.bar.fill span{transform:scaleX(1)}
+@media(max-width:760px){.st .lb{display:none}.steps{justify-content:space-between}}
+
+/* stage */
+.stage{flex:1}
+.page{display:none}
+.page.on{display:block;animation:in .34s cubic-bezier(.2,.7,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px 32px;box-shadow:var(--sh1);max-width:760px;margin:0 auto}
+@media(max-width:600px){.sheet{padding:22px 18px;border-radius:16px}}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--neon);margin:0 0 7px;text-shadow:0 0 14px rgba(57,255,20,.6)}
+.h2{font-size:24px;font-weight:800;letter-spacing:-.03em;margin:0 0 6px;line-height:1.25}
+.lead{font-size:13.5px;color:var(--ink2);margin:0 0 24px;font-weight:500}
+.lead b{color:var(--neon);font-weight:800}
+
+/* industry */
+.inds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.inds{grid-template-columns:1fr}}
+.ind{position:relative;border:1.5px solid var(--line);background:var(--card2);border-radius:15px;padding:16px 16px 15px;
+  cursor:pointer;text-align:left;font-family:inherit;transition:.18s;overflow:hidden;color:var(--ink)}
+.ind:hover{border-color:rgba(57,255,20,.45);transform:translateY(-2px)}
+.ind .ic{width:38px;height:38px;border-radius:11px;background:rgba(57,255,20,.08);display:grid;place-items:center;
+  margin-bottom:11px;transition:.18s;border:1px solid rgba(57,255,20,.18)}
+.ind .ic svg{stroke:var(--neon);transition:.18s}
+.ind .nm{font-size:15px;font-weight:800;letter-spacing:-.02em;margin-bottom:3px}
+.ind .ds{font-size:11.5px;color:var(--ink3);font-weight:600;line-height:1.5}
+.ind.on{border-color:var(--neon);background:linear-gradient(180deg,rgba(57,255,20,.09),rgba(57,255,20,.02));box-shadow:var(--glow)}
+.ind.on .ic{background:var(--grad);border-color:transparent;box-shadow:0 0 20px -3px rgba(57,255,20,.8)}
+.ind.on .ic svg{stroke:#06110a}
+.ind.on::after{content:"✓";position:absolute;top:13px;right:14px;width:19px;height:19px;border-radius:50%;
+  background:var(--neon);color:#06110a;font-size:11px;font-weight:800;display:grid;place-items:center}
+
+/* fields */
+.fields{display:flex;flex-direction:column;gap:14px}
+.f{border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;transition:.18s;background:var(--card2)}
+.f:focus-within{border-color:var(--neon);box-shadow:0 0 0 4px rgba(57,255,20,.10), 0 0 26px -12px rgba(57,255,20,.9)}
+.f .fl{font-size:12.5px;font-weight:800;color:var(--ink2);margin-bottom:1px}
+.f .fh{font-size:11.5px;color:var(--ink3);font-weight:500}
+.f .fr{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.f input{border:none;outline:none;background:none;font-family:inherit;flex:1;min-width:0;font-size:26px;font-weight:800;
+  letter-spacing:-.03em;color:var(--neon);text-align:right;padding:0;font-variant-numeric:tabular-nums;text-shadow:0 0 20px rgba(57,255,20,.35)}
+.f .fu{font-size:14px;font-weight:800;color:var(--ink3);flex:0 0 auto}
+.eq{margin-top:18px;background:linear-gradient(135deg,rgba(57,255,20,.09),rgba(166,255,0,.03));border:1px solid rgba(57,255,20,.22);
+  border-radius:14px;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eq .eql{font-size:12px;font-weight:800;color:var(--neon)}
+.eq .eqf{font-size:11.5px;color:var(--ink3);font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.eq .eqv{font-size:24px;font-weight:800;letter-spacing:-.03em;color:var(--neon);font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(57,255,20,.5)}
+
+/* cost items */
+.items{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:620px){.items{grid-template-columns:1fr}}
+.it{border:1.5px solid var(--line);border-radius:13px;padding:11px 13px 10px;background:var(--card2);transition:.18s;position:relative}
+.it:focus-within{border-color:var(--neon);box-shadow:0 0 0 4px rgba(57,255,20,.09)}
+.it .nm{border:none;outline:none;background:none;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink2);width:100%;padding:0 22px 0 0}
+.it .nm::placeholder{color:var(--ink3);font-weight:600}
+.it .btm{display:flex;align-items:center;gap:7px;margin-top:5px}
+.it .vl{border:none;outline:none;background:none;font-family:inherit;flex:1;min-width:0;font-size:19px;font-weight:800;
+  text-align:right;color:var(--ink);letter-spacing:-.02em;padding:0;font-variant-numeric:tabular-nums}
+.it select{border:1px solid var(--line);background:#141c18;border-radius:7px;padding:4px;font-size:11px;font-family:inherit;
+  font-weight:800;color:var(--ink2);outline:none;cursor:pointer;flex:0 0 auto}
+.it select:focus{border-color:var(--neon);color:var(--neon)}
+.it select option{background:#141c18;color:var(--ink)}
+.it .u{font-size:11px;font-weight:800;color:var(--ink3);background:#141c18;border:1px solid var(--line);border-radius:7px;padding:5px 7px;flex:0 0 auto}
+.it .x{position:absolute;top:8px;right:8px;width:19px;height:19px;border:none;background:none;color:#37453e;font-size:15px;
+  line-height:1;cursor:pointer;border-radius:6px;font-family:inherit;padding:0;transition:.15s}
+.it .x:hover{color:var(--red);background:rgba(255,59,92,.12)}
+.addit{grid-column:1/-1;border:1.5px dashed var(--line);background:none;color:var(--ink3);border-radius:13px;padding:11px;
+  font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;transition:.18s}
+.addit:hover{border-color:var(--neon);color:var(--neon);background:rgba(57,255,20,.04)}
+.tipbox{margin-top:16px;background:rgba(255,255,255,.025);border:1px solid var(--line2);border-radius:12px;padding:12px 15px;
+  font-size:11.5px;color:var(--ink2);line-height:1.65;font-weight:500}
+.tipbox b{color:var(--neon);font-weight:800}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:20px auto 0}
+.nav.wide{max-width:100%}
+.btn{border:none;border-radius:12px;padding:13px 26px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:.18s;letter-spacing:-.01em}
+.btn.prev{background:rgba(255,255,255,.03);border:1.5px solid var(--line);color:var(--ink2)}
+.btn.prev:hover{border-color:var(--ink3);color:var(--ink)}
+.btn.next{background:var(--grad);color:#06110a;box-shadow:0 0 28px -6px rgba(57,255,20,.85);display:inline-flex;align-items:center;gap:7px}
+.btn.next:hover{transform:translateY(-1px);box-shadow:0 0 38px -4px rgba(57,255,20,1)}
+.btn:disabled{opacity:.3;cursor:not-allowed;transform:none!important;box-shadow:none}
+.mini{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;flex:1}
+.mchip{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:11.5px;
+  font-weight:700;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mchip b{color:var(--neon);font-weight:800;margin-left:4px}
+@media(max-width:760px){.mini{display:none}}
+
+/* result tabs */
+.rtabs{display:flex;gap:6px;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;
+  padding:6px;margin-bottom:16px;overflow-x:auto}
+.rtab{border:none;background:none;color:var(--ink3);font-family:inherit;font-size:13px;font-weight:800;padding:9px 18px;
+  border-radius:10px;cursor:pointer;white-space:nowrap;transition:.16s}
+.rtab:hover{color:var(--ink2);background:rgba(57,255,20,.05)}
+.rtab.on{background:var(--grad);color:#06110a;box-shadow:0 0 22px -8px rgba(57,255,20,.9)}
+.rpane{display:none}
+.rpane.on{display:block;animation:in .28s cubic-bezier(.2,.7,.3,1)}
+
+/* result cards */
+.res{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}
+@media(max-width:960px){.res{grid-template-columns:1fr}}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--sh1)}
+.rc + .rc{margin-top:16px}
+.rt{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ink3);margin:0 0 13px}
+.hero{background:var(--grad);border-radius:18px;padding:20px 22px;color:#06110a;box-shadow:0 0 46px -14px rgba(57,255,20,.95);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.16)}
+.hero .hl{font-size:11.5px;font-weight:800;opacity:.72;letter-spacing:.06em}
+.hero .hv{font-size:42px;font-weight:800;letter-spacing:-.045em;line-height:1.05;margin-top:4px;font-variant-numeric:tabular-nums}
+.hero .hv small{font-size:17px;font-weight:800;opacity:.8;margin-left:3px}
+.hero .hs{font-size:11.5px;opacity:.7;margin-top:6px;font-weight:700;font-variant-numeric:tabular-nums}
+.hero .hsplit{display:flex;gap:18px;margin-top:14px;padding-top:13px;border-top:1px solid rgba(6,17,10,.22)}
+.hero .hsplit div{flex:1}
+.hero .hsplit .a{font-size:10.5px;font-weight:800;opacity:.68}
+.hero .hsplit .b{font-size:19px;font-weight:800;letter-spacing:-.03em;margin-top:1px;font-variant-numeric:tabular-nums}
+.gwrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.gtx{flex:1;min-width:150px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:5px}
+.gv{font-size:30px;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.1}
+.gm{font-size:11.5px;color:var(--ink2);margin-top:5px;font-weight:600;line-height:1.55}
+canvas{width:100%;display:block}
+#chart{height:250px}
+#tornado{height:190px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--ink2);font-weight:700}
+.lg i{display:inline-block;width:13px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.day3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:520px){.day3{grid-template-columns:1fr}}
+.db{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:12px 13px}
+.db .a{font-size:11px;font-weight:800;color:var(--ink3)}
+.db .b{font-size:19px;font-weight:800;margin-top:2px;letter-spacing:-.03em;color:var(--neon);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(57,255,20,.35)}
+.db .b small{font-size:11.5px;font-weight:800;color:var(--ink3);text-shadow:none}
+table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.sum td{padding:8px 3px;border-bottom:1px solid var(--line2);font-size:13px}
+table.sum td:first-child{color:var(--ink2);font-weight:600}
+table.sum td:last-child{text-align:right;font-weight:800;color:var(--ink)}
+table.sum tr.hi td{background:rgba(57,255,20,.08);font-weight:800;color:var(--neon);border-bottom-color:transparent}
+table.sum tr.hi td:first-child{padding-left:10px;border-radius:8px 0 0 8px}
+table.sum tr.hi td:last-child{padding-right:10px;border-radius:0 8px 8px 0;color:var(--neon)}
+table.sum tr.tot td{border-bottom:none;border-top:2px solid var(--line);font-size:15px;font-weight:800;padding-top:11px}
+table.sum tr.tot td:last-child{color:var(--neon);text-shadow:0 0 18px rgba(57,255,20,.4)}
+.neg{color:var(--red)!important;text-shadow:none!important}
+.note{font-size:11px;color:var(--ink3);margin-top:10px;line-height:1.6;font-weight:500}
+.alert{border-radius:13px;padding:13px 15px;font-size:12.5px;font-weight:700;margin-bottom:16px;display:none;line-height:1.6}
+.alert.show{display:block}
+.alert.bad{background:rgba(255,59,92,.09);border:1px solid rgba(255,59,92,.32);color:#ff8ba0}
+.alert.good{background:rgba(57,255,20,.08);border:1px solid rgba(57,255,20,.30);color:var(--neon)}
+
+/* ===== 시나리오 ===== */
+.seg{display:flex;gap:5px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:5px;flex-wrap:wrap}
+.seg button{border:none;background:none;color:var(--ink3);font-family:inherit;font-size:12.5px;font-weight:800;
+  padding:8px 15px;border-radius:8px;cursor:pointer;transition:.15s}
+.seg button:hover{color:var(--ink2)}
+.seg button.on{background:rgba(57,255,20,.14);color:var(--neon);box-shadow:inset 0 0 0 1px rgba(57,255,20,.35)}
+.scols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:820px){.scols{grid-template-columns:1fr}}
+.scol{border:1.5px solid var(--line);border-radius:15px;padding:15px 16px;background:var(--card2);transition:.18s}
+.scol.base{border-color:rgba(57,255,20,.4);background:linear-gradient(180deg,rgba(57,255,20,.06),rgba(57,255,20,.01))}
+.scol .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.scol .sn{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+.scol .sd{display:flex;align-items:center;gap:3px;background:#141c18;border:1px solid var(--line);border-radius:8px;padding:3px 7px}
+.scol .sd input{border:none;outline:none;background:none;font-family:inherit;width:38px;text-align:right;
+  font-size:12.5px;font-weight:800;color:var(--neon);font-variant-numeric:tabular-nums}
+.scol .sd span{font-size:11px;font-weight:800;color:var(--ink3)}
+.scol .sv{font-size:11.5px;color:var(--ink3);font-weight:700;margin-bottom:11px;font-variant-numeric:tabular-nums}
+.scol .op{font-size:26px;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.1}
+.scol .opl{font-size:10.5px;font-weight:800;color:var(--ink3);margin-bottom:1px}
+.srows{margin-top:12px;border-top:1px solid var(--line2);padding-top:9px}
+.srow{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3.5px 0;font-variant-numeric:tabular-nums}
+.srow span{color:var(--ink3);font-weight:600}
+.srow b{font-weight:800;color:var(--ink)}
+
+/* ===== 목표 역산 ===== */
+.goalbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,rgba(57,255,20,.09),rgba(166,255,0,.03));
+  border:1px solid rgba(57,255,20,.22);border-radius:15px;padding:16px 18px}
+.goalbar .gl{font-size:12.5px;font-weight:800;color:var(--neon);flex:0 0 auto}
+.goalbar input[type=text]{border:none;outline:none;background:none;font-family:inherit;font-size:28px;font-weight:800;
+  color:var(--neon);text-align:right;flex:1;min-width:120px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(57,255,20,.45)}
+.goalbar .gu{font-size:14px;font-weight:800;color:var(--ink3)}
+.goalbar input[type=range]{width:100%;accent-color:#39ff14;margin-top:4px}
+.gcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media(max-width:760px){.gcards{grid-template-columns:1fr}}
+.gc{border:1.5px solid var(--line);border-radius:15px;padding:15px 17px;background:var(--card2);transition:.18s}
+.gc.best{border-color:var(--neon);box-shadow:var(--glow)}
+.gc .gt{font-size:12px;font-weight:800;color:var(--ink2);display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.gc .gt i{width:6px;height:6px;border-radius:50%;background:var(--neon);display:inline-block;box-shadow:0 0 8px var(--neon)}
+.gc .gbig{font-size:25px;font-weight:800;letter-spacing:-.035em;color:var(--neon);font-variant-numeric:tabular-nums;
+  text-shadow:0 0 20px rgba(57,255,20,.35);line-height:1.15}
+.gc .gbig small{font-size:12.5px;color:var(--ink3);font-weight:800;text-shadow:none}
+.gc .gsub{font-size:11.5px;color:var(--ink3);font-weight:700;margin-top:6px;line-height:1.6;font-variant-numeric:tabular-nums}
+.gc.imp{opacity:.55}
+.gc.imp .gbig{color:var(--red);text-shadow:none;font-size:18px}
+
+/* ===== 리포트 ===== */
+.docbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.metaform{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:760px){.metaform{grid-template-columns:1fr 1fr}}
+.mf{border:1.5px solid var(--line);border-radius:11px;padding:8px 12px;background:var(--card2)}
+.mf:focus-within{border-color:var(--neon)}
+.mf label{display:block;font-size:10.5px;font-weight:800;color:var(--ink3);margin-bottom:2px}
+.mf input{border:none;outline:none;background:none;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink);width:100%;padding:0}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:32px 36px;box-shadow:var(--sh1)}
+@media(max-width:600px){.doc{padding:22px 20px}}
+.doc h3.dt{font-size:22px;font-weight:800;letter-spacing:-.03em;margin:0 0 4px}
+.doc .dmeta{font-size:11.5px;color:var(--ink3);font-weight:700;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid var(--line)}
+.kbox{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:24px}
+@media(max-width:640px){.kbox{grid-template-columns:1fr 1fr}}
+.kb{background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:11px 13px}
+.kb .a{font-size:10.5px;font-weight:800;color:var(--ink3)}
+.kb .b{font-size:17px;font-weight:800;margin-top:2px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--neon)}
+.sec{margin-bottom:22px}
+.sech{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sech .no{width:26px;height:26px;border-radius:8px;background:var(--grad);color:#06110a;display:grid;place-items:center;
+  font-size:12px;font-weight:800;flex:0 0 auto}
+.sech .tt{font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+.secb{font-size:13.5px;line-height:1.85;color:var(--ink2);border:1px dashed transparent;border-radius:10px;padding:6px 8px;outline:none;transition:.15s}
+.secb:hover{border-color:var(--line)}
+.secb:focus{border-color:var(--neon);border-style:solid;background:rgba(57,255,20,.03);color:var(--ink)}
+.secb ul{margin:8px 0 0;padding-left:18px}
+.secb li{margin-bottom:5px}
+.secb b{color:var(--neon);font-weight:800}
+.secb .warnli{color:#ff8ba0}
+table.simt{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums;font-size:12.5px}
+table.simt th{background:rgba(57,255,20,.08);color:var(--neon);font-weight:800;padding:9px 8px;text-align:right;font-size:11.5px;border-bottom:1px solid var(--line)}
+table.simt th:first-child{text-align:left;border-radius:8px 0 0 0}
+table.simt th:last-child{border-radius:0 8px 0 0}
+table.simt td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line2);color:var(--ink);font-weight:700}
+table.simt td:first-child{text-align:left;color:var(--ink2);font-weight:700}
+table.simt tr.cur td{color:var(--ink3);font-weight:600}
+.editnote{font-size:11px;color:var(--ink3);margin-top:6px;font-weight:600}
+
+/* print */
+@media print{
+  :root{--bg:#fff;--card:#fff;--card2:#fff;--ink:#111;--ink2:#333;--ink3:#666;--line:#ccc;--line2:#e6e6e6;
+        --neon:#0a7d2c;--soft:#eaf7ee;--grad:linear-gradient(135deg,#0a7d2c,#3fae1e);--sh1:none;--glow:none}
+  body{background:#fff!important;font-size:11pt}
+  .steps,.nav,.ghost,.rtabs,.docbar,.metaform,.editnote,.top{display:none!important}
+  .app{padding:0;max-width:100%}
+  .doc{border:none;padding:0;box-shadow:none}
+  .rc,.sheet,.doc{box-shadow:none;break-inside:avoid}
+  .sec{break-inside:avoid}
+  .secb{border-color:transparent!important;color:#222}
+  .kb{border:1px solid #ddd}
+  .eyebrow,.eq .eqv,.db .b,.gc .gbig,.kb .b,table.sum tr.tot td:last-child,.f input{text-shadow:none!important}
+  .res{grid-template-columns:380px 1fr}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <div class="brand">
+      <div class="logo">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#06110a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 20h18"/><path d="M4 17V9"/><path d="M10 17V5"/><path d="M16 17v-6"/><path d="M22 17v-9"/>
+        </svg>
+      </div>
+      <div>
+        <h1>손익분기점 계산기</h1>
+        <p>BREAK-EVEN POINT ANALYZER</p>
+      </div>
+    </div>
+    <button class="ghost" id="btnPrint">리포트 인쇄 / PDF</button>
+  </div>
+
+  <div class="steps" id="steps"></div>
+
+  <div class="stage">
+
+    <!-- STEP 0 -->
+    <section class="page" data-p="0">
+      <div class="sheet">
+        <p class="eyebrow">STEP 01</p>
+        <h2 class="h2">어떤 업종인가요?</h2>
+        <p class="lead">업종을 고르면 그 업종에서 흔히 발생하는 비용 항목이 자동으로 채워집니다. 다음 단계에서 자유롭게 수정할 수 있어요.</p>
+        <div class="inds" id="inds"></div>
+      </div>
+    </section>
+
+    <!-- STEP 1 -->
+    <section class="page" data-p="1">
+      <div class="sheet">
+        <p class="eyebrow">STEP 02</p>
+        <h2 class="h2">한 달에 얼마나 팔 계획인가요?</h2>
+        <p class="lead">세 숫자만 정하면 월 매출이 나옵니다. 낙관적인 숫자보다 <b>지킬 수 있는 숫자</b>를 넣어야 결과가 쓸모 있습니다.</p>
+        <div class="fields">
+          <div class="f"><div class="fl">판매단가</div><div class="fh">고객 1명 또는 상품 1개당 얼마를 받을 것인가</div>
+            <div class="fr"><input id="price" inputmode="numeric"><span class="fu">원</span></div></div>
+          <div class="f"><div class="fl">1일 판매수량</div><div class="fh">하루에 몇 개·몇 건을 팔 것인가</div>
+            <div class="fr"><input id="qty" inputmode="numeric"><span class="fu">건 / 일</span></div></div>
+          <div class="f"><div class="fl">월 영업일수</div><div class="fh">한 달에 며칠 운영할 것인가</div>
+            <div class="fr"><input id="days" inputmode="numeric"><span class="fu">일</span></div></div>
+        </div>
+        <div class="eq"><div><div class="eql">월 총매출액</div><div class="eqf" id="revF">-</div></div><div class="eqv" id="revV">-</div></div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="page" data-p="2">
+      <div class="sheet">
+        <p class="eyebrow">STEP 03</p>
+        <h2 class="h2">팔릴 때마다 나가는 돈은?</h2>
+        <p class="lead">매출이 늘면 같이 늘어나는 비용입니다. 재료비처럼 개당 금액이 정해진 것은 <b>원/건</b>, 카드·배달 수수료처럼 매출에 비례하는 것은 <b>매출%</b>로 넣으세요.</p>
+        <div class="items" id="varItems"></div>
+        <div class="eq"><div><div class="eql">건당 변동비</div><div class="eqf" id="varF">-</div></div><div class="eqv" id="varV">-</div></div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="page" data-p="3">
+      <div class="sheet">
+        <p class="eyebrow">STEP 04</p>
+        <h2 class="h2">하나도 못 팔아도 나가는 돈은?</h2>
+        <p class="lead">매출과 관계없이 매달 고정으로 빠지는 비용입니다. 이 금액이 곧 <b>매달 넘어야 할 산의 높이</b>가 됩니다.</p>
+        <div class="items" id="fixItems"></div>
+        <div class="eq"><div><div class="eql">월 고정비 합계</div><div class="eqf" id="fixF">-</div></div><div class="eqv" id="fixV">-</div></div>
+        <div class="tipbox"><b>사장님 급여를 빠뜨리지 마세요.</b> 본인 인건비를 고정비에 넣지 않으면 손익분기점이 실제보다 낮게 나와, "본전은 넘겼는데 통장은 비어 있는" 상황이 생깁니다.</div>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="page" data-p="4">
+      <div class="rtabs" id="rtabs"></div>
+
+      <!-- ---- 진단 ---- -->
+      <div class="rpane on" data-r="diag">
+        <div class="alert" id="alertBox"></div>
+        <div class="res">
+          <div>
+            <div class="hero">
+              <div class="hl">손익분기점 매출액 · 월</div>
+              <div class="hv" id="bepRev">-</div>
+              <div class="hs" id="bepRevSub">-</div>
+              <div class="hsplit">
+                <div><div class="a">손익분기 판매수량</div><div class="b" id="bepQty">-</div></div>
+                <div><div class="a">건당 한계이익</div><div class="b" id="cmUnit">-</div></div>
+              </div>
+            </div>
+            <div class="rc">
+              <p class="rt">안전한계율</p>
+              <div class="gwrap">
+                <svg width="180" height="106" viewBox="0 0 220 128">
+                  <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#18211c" stroke-width="17" stroke-linecap="round"/>
+                  <path id="gArc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#39ff14" stroke-width="17"
+                        stroke-linecap="round" stroke-dasharray="0 283"
+                        style="transition:stroke-dasharray .45s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 7px currentColor)"/>
+                  <text x="20" y="126" font-size="10" fill="#7a8e82" font-weight="700">-50%</text>
+                  <text x="102" y="30" font-size="10" fill="#7a8e82" font-weight="700">0%</text>
+                  <text x="176" y="126" font-size="10" fill="#7a8e82" font-weight="700">+50%</text>
+                </svg>
+                <div class="gtx">
+                  <span class="badge" id="gBadge">-</span>
+                  <div class="gv" id="gVal">-</div>
+                  <div class="gm" id="gMsg">-</div>
+                </div>
+              </div>
+            </div>
+            <div class="rc">
+              <p class="rt">월간 손익 요약</p>
+              <table class="sum">
+                <tr><td id="sF">-</td><td id="sRev">-</td></tr>
+                <tr><td>변동비 <span style="color:var(--ink3)" id="sVarR"></span></td><td id="sVar">-</td></tr>
+                <tr class="hi"><td>한계이익 <span id="sCmR"></span></td><td id="sCm">-</td></tr>
+                <tr><td>월 고정비</td><td id="sFix">-</td></tr>
+                <tr class="tot"><td>예상 영업이익</td><td id="sOp">-</td></tr>
+              </table>
+            </div>
+          </div>
+          <div>
+            <div class="rc">
+              <p class="rt">손익분기 그래프</p>
+              <canvas id="chart"></canvas>
+              <div class="lg">
+                <span><i style="background:#39ff14"></i>매출액</span>
+                <span><i style="background:#ff3b5c"></i>총비용 (고정비+변동비)</span>
+                <span><i style="background:#7a8e82"></i>현재 계획</span>
+              </div>
+              <div class="note">두 선이 만나는 지점이 손익분기점입니다. 오른쪽 영역이 이익, 왼쪽이 손실 구간입니다.</div>
+            </div>
+            <div class="rc">
+              <p class="rt">일 단위 목표 환산</p>
+              <div class="day3">
+                <div class="db"><div class="a">본전까지 하루 매출</div><div class="b" id="dRev">-</div></div>
+                <div class="db"><div class="a">본전까지 하루 판매량</div><div class="b" id="dQty">-</div></div>
+                <div class="db"><div class="a">손익분기 도달일</div><div class="b" id="dDay">-</div></div>
+              </div>
+              <div class="note" id="dNote"></div>
+            </div>
+            <div class="rc">
+              <p class="rt">한 줄 진단</p>
+              <div style="font-size:14.5px;font-weight:700;line-height:1.65;color:var(--ink)" id="verdict">-</div>
+              <div class="note">손익분기점 매출액 = 월 고정비 ÷ 한계이익률 · 한계이익률 = 1 − 변동비율</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---- 시나리오 ---- -->
+      <div class="rpane" data-r="scen">
+        <div class="rc">
+          <p class="rt">흔들어 볼 변수 선택</p>
+          <div class="seg" id="axisSeg"></div>
+          <div class="scols" id="scols"></div>
+          <div class="note">각 시나리오의 % 값을 직접 고쳐 쓸 수 있습니다. 선택한 변수만 움직이고 나머지 조건은 그대로 둡니다.</div>
+        </div>
+        <div class="rc">
+          <p class="rt">민감도 분석 · 각 변수 ±10% 변화 시 영업이익 증감</p>
+          <canvas id="tornado"></canvas>
+          <div class="note" id="tornNote"></div>
+        </div>
+      </div>
+
+      <!-- ---- 목표 역산 ---- -->
+      <div class="rpane" data-r="goal">
+        <div class="rc">
+          <p class="rt">목표 월 영업이익</p>
+          <div class="goalbar">
+            <div class="gl">목표 이익</div>
+            <input type="text" id="target" inputmode="numeric" value="5,000,000">
+            <div class="gu">원 / 월</div>
+          </div>
+          <input type="range" id="targetRange" min="0" max="20000000" step="100000" value="5000000" style="width:100%;margin-top:12px;accent-color:#39ff14">
+          <div class="note">이 이익을 내려면 네 가지 길이 있습니다. 각 카드는 <b style="color:var(--neon)">나머지 조건을 그대로 둔 채</b> 한 변수만 움직였을 때 필요한 값입니다.</div>
+          <div class="gcards" id="gcards"></div>
+        </div>
+      </div>
+
+      <!-- ---- 리포트 ---- -->
+      <div class="rpane" data-r="rep">
+        <div class="metaform">
+          <div class="mf"><label>상호명</label><input id="mName" value="○○상회"></div>
+          <div class="mf"><label>대표자</label><input id="mCeo" value=""></div>
+          <div class="mf"><label>컨설턴트</label><input id="mCons" value=""></div>
+          <div class="mf"><label>작성일</label><input id="mDate" value=""></div>
+        </div>
+        <div class="docbar">
+          <button class="ghost" id="btnRegen">초안 다시 생성</button>
+          <button class="ghost" id="btnPrint2">인쇄 / PDF 저장</button>
+          <span class="editnote" style="align-self:center">본문을 클릭하면 바로 고쳐 쓸 수 있습니다.</span>
+        </div>
+        <div class="doc" id="doc">
+          <h3 class="dt" id="docTitle">손익구조 진단 및 개선 제안</h3>
+          <div class="dmeta" id="docMeta">-</div>
+          <div class="kbox" id="docKpi"></div>
+          <div class="sec"><div class="sech"><div class="no">01</div><div class="tt">문제 정의</div></div>
+            <div class="secb" id="sec1" contenteditable="true"></div></div>
+          <div class="sec"><div class="sech"><div class="no">02</div><div class="tt">해결 과제</div></div>
+            <div class="secb" id="sec2" contenteditable="true"></div></div>
+          <div class="sec"><div class="sech"><div class="no">03</div><div class="tt">해결 방안</div></div>
+            <div class="secb" id="sec3" contenteditable="true"></div></div>
+          <div class="sec"><div class="sech"><div class="no">04</div><div class="tt">구체적 실행 방안</div></div>
+            <div class="secb" id="sec4" contenteditable="true"></div></div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <div class="nav" id="nav">
+    <button class="btn prev" id="btnPrev">← 이전</button>
+    <div class="mini" id="mini"></div>
+    <button class="btn next" id="btnNext">다음 →</button>
+  </div>
+</div>
+
+<script>
+/* ===================== 상수 ===================== */
+const C = {neon:"#39ff14",neon2:"#a6ff00",red:"#ff3b5c",orange:"#ff7a29",amber:"#ffd426",
+  grid:"#161d19",axis:"#232e28",ink3:"#7a8e82",ink2:"#8fa396",ink:"#e9f5ec",bg:"#0f1512"};
+
+const ICON = {
+  food:'<path d="M4 3v7a3 3 0 0 0 6 0V3"/><path d="M7 10v11"/><path d="M17 3c-1.7 1.6-2.5 3.6-2.5 6 0 1.7.8 3 2.5 3s2.5-1.3 2.5-3c0-2.4-.8-4.4-2.5-6z"/><path d="M17 12v9"/>',
+  retail:'<path d="M3 9h18l-1.5 11a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2L3 9z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/>',
+  service:'<circle cx="12" cy="7" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+  manuf:'<path d="M3 21V10l6 4V10l6 4V6l6 4v11H3z"/><path d="M8 21v-4M16 21v-4"/>'
+};
+const PRESETS = {
+  food:{ label:"음식업", desc:"식당 · 카페 · 배달 전문점", price:12000, qty:40, days:26, bench:[45,60],
+    variable:[["식재료비",4200,"won"],["포장·부자재",300,"won"],["배달 플랫폼 수수료",12,"pct"],["카드 수수료",2.5,"pct"]],
+    fixed:[["임차료",2000000],["기본 인건비",3000000],["광열비(전기·가스·수도)",450000],["보험·통신·기타",200000]],
+    levers:["식자재 거래처 재견적 및 로스율 관리","배달 의존도 조정과 홀·포장 비중 확대","저마진 메뉴 정리 및 세트 구성"] },
+  retail:{ label:"도소매업", desc:"온라인몰 · 오프라인 매장 · 유통", price:25000, qty:20, days:30, bench:[65,85],
+    variable:[["상품 매입원가",11000,"won"],["택배·배송비",2500,"won"],["플랫폼 판매수수료",12,"pct"],["반품·재고손실",3,"pct"]],
+    fixed:[["창고·점포 임차료",1500000],["기본 인건비",2500000],["광고·마케팅비",800000],["관리 프로그램·솔루션",120000]],
+    levers:["매입 단가 협상 및 발주 단위 조정","묶음배송·합포장으로 건당 물류비 절감","반품률 관리와 상세페이지 개선"] },
+  service:{ label:"서비스업", desc:"교육 · 상담 · 미용 · 출장 서비스", price:60000, qty:6, days:24, bench:[25,45],
+    variable:[["건별 인건비",18000,"won"],["교통·출장비",3000,"won"],["소모품비",2000,"won"],["카드·결제 수수료",2.5,"pct"]],
+    fixed:[["사무실 임차료",1000000],["기본급",2800000],["보험·4대보험",300000],["예약·관리 시스템",100000]],
+    levers:["동선 최적화로 건당 이동시간·교통비 절감","패키지·정기권 도입으로 객단가 상승","재방문율 관리로 신규 획득비용 절감"] },
+  manuf:{ label:"제조업", desc:"가공 · 생산 · OEM 납품", price:9000, qty:300, days:22, bench:[55,75],
+    variable:[["원재료비",3500,"won"],["직접 노무비",1200,"won"],["외주 가공비",800,"won"],["포장·물류비",500,"won"]],
+    fixed:[["설비 리스·감가상각",1200000],["공장 임차료",1800000],["개발·인증 비용",500000],["관리 인력",3000000]],
+    levers:["불량률 저감으로 실질 원재료비 절감","외주 공정 내재화 검토","최소 생산 로트 조정으로 단위원가 개선"] }
+};
+const STEP_LABELS = ["업종","매출 계획","변동비","고정비","결과"];
+const TABS = [["diag","진단"],["scen","시나리오"],["goal","목표 역산"],["rep","리포트"]];
+const AXES = {qty:"판매수량", price:"판매단가", vc:"변동비", fc:"고정비"};
+
+/* ===================== 유틸 ===================== */
+const $ = id => document.getElementById(id);
+const won = n => Math.round(n).toLocaleString("ko-KR");
+const pnum = s => { const v = parseFloat(String(s).replace(/[^0-9.\-]/g,"")); return isFinite(v)?v:0; };
+function short(n){
+  const a = Math.abs(n), sg = n<0?"-":"";
+  if (a >= 100000000) return sg+(a/100000000).toFixed(a>=1000000000?0:1).replace(/\.0$/,"")+"억";
+  if (a >= 10000) return sg+Math.round(a/10000).toLocaleString("ko-KR")+"만";
+  return won(n);
+}
+function money(el, dec){
+  el.addEventListener("input", () => {
+    const p = el.selectionStart, b = el.value.length;
+    let raw = el.value.replace(/[^0-9.]/g,"");
+    if (!dec) raw = raw.replace(/\./g,"");
+    const pr = raw.split(".");
+    const ip = (pr[0]||"").replace(/^0+(?=\d)/,"");
+    let out = ip ? Number(ip).toLocaleString("ko-KR") : "";
+    if (dec && pr.length>1) out += "." + pr.slice(1).join("").slice(0,2);
+    el.value = out;
+    const d = el.value.length - b;
+    try{ el.setSelectionRange(Math.max(0,p+d), Math.max(0,p+d)); }catch(e){}
+    calc();
+  });
+}
+
+/* ===================== 계산 엔진 (순수 함수) ===================== */
+/* o = {price, qtyD, days, vw(원/건 합), vp(매출% 합), fix} */
+function derive(o){
+  const qtyM = o.qtyD * o.days;
+  const vcUnit = o.vw + o.price * (o.vp/100);
+  const revenue = o.price * qtyM;
+  const varCost = vcUnit * qtyM;
+  const cmUnit = o.price - vcUnit;
+  const vcRatio = o.price > 0 ? vcUnit/o.price : 0;
+  const cmRatio = 1 - vcRatio;
+  const cm = cmUnit * qtyM;
+  const opProfit = cm - o.fix;
+  const ok = cmUnit > 0 && o.price > 0;
+  const bepQty = ok ? o.fix/cmUnit : Infinity;
+  const bepRev = ok ? o.fix/cmRatio : Infinity;
+  const safety = (ok && revenue > 0) ? (revenue-bepRev)/revenue*100 : NaN;
+  return {...o, qtyM, vcUnit, revenue, varCost, cmUnit, vcRatio, cmRatio, cm, opProfit, ok, bepQty, bepRev, safety};
+}
+function grade(sm){
+  if (!isFinite(sm)) return {t:"산출불가", c:C.red};
+  if (sm < 0)  return {t:"적자 구간", c:C.red};
+  if (sm < 10) return {t:"위험", c:C.orange};
+  if (sm < 30) return {t:"보통", c:C.amber};
+  return {t:"안정", c:C.neon};
+}
+
+/* ===================== 비용 항목 ===================== */
+function addItem(box, name, value, unit, isVar){
+  const it = document.createElement("div"); it.className = "it";
+  const nm = document.createElement("input"); nm.className="nm"; nm.value=name; nm.placeholder="항목명 입력";
+  const vl = document.createElement("input"); vl.className="vl"; vl.inputMode="decimal";
+  vl.value = unit === "pct" ? String(value) : Number(value).toLocaleString("ko-KR");
+  const btm = document.createElement("div"); btm.className="btm";
+  let unitEl;
+  if (isVar){
+    unitEl = document.createElement("select");
+    unitEl.innerHTML = '<option value="won">원/건</option><option value="pct">매출%</option>';
+    unitEl.value = unit; unitEl.onchange = calc;
+  } else { unitEl = document.createElement("span"); unitEl.className="u"; unitEl.textContent="원/월"; }
+  const x = document.createElement("button"); x.className="x"; x.textContent="×"; x.title="삭제";
+  x.onclick = () => { it.remove(); calc(); };
+  money(vl, true);
+  btm.append(vl, unitEl); it.append(x, nm, btm);
+  box.insertBefore(it, box.querySelector(".addit"));
+}
+function readItems(box){
+  return [...box.querySelectorAll(".it")].map(r => {
+    const sel = r.querySelector("select");
+    return { name:r.querySelector(".nm").value.trim()||"항목", value:pnum(r.querySelector(".vl").value), unit:sel?sel.value:"won" };
+  });
+}
+
+/* ===================== 프리셋 ===================== */
+let curKey = "food";
+function loadPreset(key){
+  curKey = key;
+  const p = PRESETS[key];
+  [...$("inds").children].forEach(c => c.classList.toggle("on", c.dataset.k === key));
+  $("price").value = p.price.toLocaleString("ko-KR");
+  $("qty").value   = p.qty.toLocaleString("ko-KR");
+  $("days").value  = p.days.toLocaleString("ko-KR");
+  ["varItems","fixItems"].forEach(id => $(id).querySelectorAll(".it").forEach(n => n.remove()));
+  p.variable.forEach(([n,v,u]) => addItem($("varItems"), n, v, u, true));
+  p.fixed.forEach(([n,v]) => addItem($("fixItems"), n, v, "won", false));
+  calc();
+}
+
+/* ===================== 메인 계산 ===================== */
+let S = {}, ITEMS = {v:[], f:[]};
+function calc(){
+  const vI = readItems($("varItems")), fI = readItems($("fixItems"));
+  let vw = 0, vp = 0;
+  vI.forEach(i => { i.unit === "pct" ? vp += i.value : vw += i.value; });
+  ITEMS = {v:vI, f:fI};
+  S = derive({
+    price: pnum($("price").value), qtyD: pnum($("qty").value), days: pnum($("days").value),
+    vw, vp, fix: fI.reduce((s,i)=>s+i.value,0)
+  });
+  paint();
+}
+
+/* ===================== 진단 렌더 ===================== */
+function paint(){
+  const s = S;
+  $("revF").textContent = won(s.price)+"원 × "+won(s.qtyD)+"건 × "+won(s.days)+"일";
+  $("revV").textContent = won(s.revenue)+"원";
+  $("varF").textContent = "판매단가의 "+(s.vcRatio*100).toFixed(1)+"% · 월 변동비 "+won(s.varCost)+"원";
+  $("varV").textContent = won(s.vcUnit)+"원";
+  $("fixF").textContent = ITEMS.f.length+"개 항목 · 하루 평균 "+won(s.days>0?s.fix/s.days:0)+"원";
+  $("fixV").textContent = won(s.fix)+"원";
+
+  $("mini").innerHTML =
+    '<span class="mchip">월 매출<b>'+short(s.revenue)+'원</b></span>'+
+    '<span class="mchip">변동비율<b>'+(s.vcRatio*100).toFixed(1)+'%</b></span>'+
+    '<span class="mchip">고정비<b>'+short(s.fix)+'원</b></span>'+
+    '<span class="mchip">영업이익<b class="'+(s.opProfit<0?'neg':'')+'">'+(s.opProfit<0?'△':'')+short(Math.abs(s.opProfit))+'원</b></span>';
+
+  const al = $("alertBox");
+  if (!s.ok){
+    al.className = "alert bad show";
+    al.textContent = "건당 변동비 "+won(s.vcUnit)+"원이 판매단가 "+won(s.price)+"원 이상입니다. 하나 팔 때마다 손해가 커지는 구조라 손익분기점 자체가 존재하지 않습니다.";
+  } else if (s.opProfit < 0){
+    al.className = "alert bad show";
+    al.textContent = "현재 계획은 손익분기점에 "+won(s.bepRev-s.revenue)+"원 미달합니다. 월 "+won(Math.ceil(s.bepQty-s.qtyM))+"건을 더 팔거나, 고정비를 "+won(-s.opProfit)+"원 줄여야 본전입니다.";
+  } else {
+    al.className = "alert good show";
+    al.textContent = "현재 계획대로면 손익분기점을 "+won(s.revenue-s.bepRev)+"원 넘겨 월 "+won(s.opProfit)+"원의 영업이익이 남습니다.";
+  }
+
+  if (s.ok){
+    $("bepRev").innerHTML = short(s.bepRev)+'<small>원</small>';
+    $("bepRevSub").textContent = won(s.fix)+"원 ÷ "+(s.cmRatio*100).toFixed(1)+"% = "+won(s.bepRev)+"원";
+    $("bepQty").innerHTML = won(s.bepQty)+'<small style="font-size:12px;opacity:.8"> 건</small>';
+    $("cmUnit").innerHTML = won(s.cmUnit)+'<small style="font-size:12px;opacity:.8"> 원</small>';
+  } else {
+    $("bepRev").textContent="계산 불가"; $("bepRevSub").textContent="한계이익이 0 이하입니다";
+    $("bepQty").textContent="-"; $("cmUnit").textContent="-";
+  }
+
+  const LEN = 282.74, sm = s.safety, g = grade(sm);
+  if (isFinite(sm)){
+    const c = Math.max(-50, Math.min(50, sm)), r = (c+50)/100;
+    const arc = $("gArc"); arc.setAttribute("stroke", g.c); arc.style.color = g.c;
+    arc.setAttribute("stroke-dasharray", (LEN*r).toFixed(1)+" "+LEN);
+    $("gVal").textContent = sm.toFixed(1)+"%"; $("gVal").style.color = g.c;
+    $("gVal").style.textShadow = "0 0 22px "+g.c+"66";
+    $("gBadge").textContent = g.t; $("gBadge").style.background = g.c+"1f"; $("gBadge").style.color = g.c;
+    $("gMsg").textContent = sm<0 ? "계획대로 팔아도 적자입니다. 단가·수량·고정비 중 하나는 반드시 손봐야 합니다."
+      : "매출이 "+sm.toFixed(1)+"% 줄어들 때까지는 적자로 가지 않습니다."+(sm<30?" 통상 30% 이상을 목표로 봅니다.":"");
+  } else {
+    $("gArc").setAttribute("stroke-dasharray","0 "+LEN);
+    $("gVal").textContent="-"; $("gBadge").textContent="-"; $("gMsg").textContent="판매단가와 변동비를 확인해 주세요.";
+  }
+
+  if (s.ok && s.days > 0){
+    const reach = s.qtyD>0 ? Math.ceil(s.bepQty/s.qtyD) : Infinity;
+    $("dRev").innerHTML = won(s.bepRev/s.days)+'<small> 원</small>';
+    $("dQty").innerHTML = won(Math.ceil(s.bepQty/s.days))+'<small> 건</small>';
+    if (isFinite(reach) && reach <= s.days){
+      $("dDay").innerHTML = reach+'<small> 일째</small>';
+      $("dNote").textContent = "하루 "+won(s.qtyD)+"건씩 팔면 영업 "+reach+"일째에 본전을 넘고, 남은 "+(s.days-reach)+"일의 매출이 그대로 이익이 됩니다.";
+    } else {
+      $("dDay").innerHTML = '<span class="neg">미도달</span>';
+      $("dNote").textContent = "이번 달 영업일수("+won(s.days)+"일) 안에는 손익분기점에 도달하지 못합니다.";
+    }
+  } else { $("dRev").textContent="-"; $("dQty").textContent="-"; $("dDay").textContent="-"; $("dNote").textContent=""; }
+
+  $("sF").textContent = "총매출액 ("+won(s.price)+"×"+won(s.qtyD)+"×"+won(s.days)+")";
+  $("sRev").textContent = won(s.revenue)+"원";
+  $("sVarR").textContent = "("+(s.vcRatio*100).toFixed(1)+"%)";
+  $("sVar").textContent = won(s.varCost)+"원";
+  $("sCmR").textContent = "("+(s.cmRatio*100).toFixed(1)+"%)";
+  $("sCm").textContent = won(s.cm)+"원";
+  $("sFix").textContent = won(s.fix)+"원";
+  const op = $("sOp");
+  op.textContent = (s.opProfit<0?"△ ":"")+won(Math.abs(s.opProfit))+"원";
+  op.className = s.opProfit<0 ? "neg" : "";
+
+  if (s.ok){
+    const need = Math.ceil(s.bepQty/(s.days||1));
+    $("verdict").innerHTML = "판매단가 "+won(s.price)+"원 기준, <b style='color:"+C.neon+"'>하루 "+won(need)+"건</b>을 "+won(s.days)+
+      "일 동안 꾸준히 팔아야 본전입니다. 지금 계획은 하루 "+won(s.qtyD)+"건 — "+
+      (s.qtyD>=need ? "목표를 <b style='color:"+C.neon+"'>"+won(s.qtyD-need)+"건 초과</b>합니다."
+                    : "<b style='color:"+C.red+"'>"+won(need-s.qtyD)+"건 부족</b>합니다.");
+  } else $("verdict").textContent = "판매단가가 건당 변동비보다 높아야 손익분기점이 계산됩니다.";
+
+  renderScen();
+  renderGoal();
+  renderKpiBox();
+  if (cur === 4){
+    if (tab === "diag") requestAnimationFrame(drawChart);
+    if (tab === "scen") requestAnimationFrame(drawTornado);
+  }
+}
+
+/* ===================== 손익분기 그래프 ===================== */
+function drawChart(){
+  const cv = $("chart"), s = S;
+  if (!cv.clientWidth) return;
+  const dpr = window.devicePixelRatio||1, W = cv.clientWidth, H = 250;
+  cv.width = W*dpr; cv.height = H*dpr;
+  const g = cv.getContext("2d"); if (!g) return;
+  g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const L=60,R=14,T=14,B=30, pw=W-L-R, ph=H-T-B;
+  const bepQ = s.ok ? s.bepQty : 0;
+  const maxQ = Math.max(bepQ, s.qtyM, 1)*1.35;
+  const maxY = Math.max(s.price*maxQ, s.fix + s.vcUnit*maxQ, 1);
+  const X = q => L+(q/maxQ)*pw, Y = v => T+ph-(v/maxY)*ph;
+
+  g.strokeStyle=C.grid; g.lineWidth=1; g.fillStyle=C.ink3; g.font="700 10px system-ui"; g.textAlign="right";
+  for (let i=0;i<=4;i++){ const v=maxY*i/4,y=Y(v); g.beginPath(); g.moveTo(L,y); g.lineTo(W-R,y); g.stroke(); g.fillText(short(v),L-8,y+3); }
+  g.strokeStyle=C.axis; g.beginPath(); g.moveTo(L,T); g.lineTo(L,T+ph); g.lineTo(W-R,T+ph); g.stroke();
+  g.textAlign="center";
+  for (let i=0;i<=4;i++){ const q=maxQ*i/4; g.fillText(won(q)+"건", X(q), T+ph+17); }
+  if (!s.ok) return;
+
+  if (bepQ>0 && bepQ<maxQ){
+    g.fillStyle="rgba(255,59,92,.07)"; g.fillRect(L,T,X(bepQ)-L,ph);
+    const gr=g.createLinearGradient(X(bepQ),0,L+pw,0);
+    gr.addColorStop(0,"rgba(57,255,20,.03)"); gr.addColorStop(1,"rgba(57,255,20,.16)");
+    g.fillStyle=gr; g.fillRect(X(bepQ),T,(L+pw)-X(bepQ),ph);
+  }
+  g.shadowColor="rgba(255,59,92,.55)"; g.shadowBlur=10;
+  g.strokeStyle=C.red; g.lineWidth=2.2; g.lineJoin="round";
+  g.beginPath(); g.moveTo(X(0),Y(s.fix)); g.lineTo(X(maxQ),Y(s.fix+s.vcUnit*maxQ)); g.stroke();
+  g.shadowBlur=0;
+  g.strokeStyle="rgba(255,59,92,.28)"; g.lineWidth=1; g.setLineDash([4,4]);
+  g.beginPath(); g.moveTo(L,Y(s.fix)); g.lineTo(W-R,Y(s.fix)); g.stroke(); g.setLineDash([]);
+  g.fillStyle="rgba(255,59,92,.8)"; g.font="700 9.5px system-ui"; g.textAlign="left";
+  g.fillText("고정비 "+short(s.fix), L+5, Y(s.fix)-5);
+
+  g.shadowColor="rgba(57,255,20,.7)"; g.shadowBlur=12;
+  g.strokeStyle=C.neon; g.lineWidth=2.4;
+  g.beginPath(); g.moveTo(X(0),Y(0)); g.lineTo(X(maxQ),Y(s.price*maxQ)); g.stroke();
+  g.shadowBlur=0;
+
+  if (s.qtyM>0 && s.qtyM<maxQ){
+    g.strokeStyle="#4c5b53"; g.lineWidth=1.4; g.setLineDash([5,4]);
+    g.beginPath(); g.moveTo(X(s.qtyM),T); g.lineTo(X(s.qtyM),T+ph); g.stroke(); g.setLineDash([]);
+    g.fillStyle=C.ink2; g.font="800 10px system-ui"; g.textAlign="center";
+    g.fillText("계획 "+won(s.qtyM)+"건", X(s.qtyM), T+10);
+  }
+  if (bepQ>0 && bepQ<maxQ){
+    const bx=X(bepQ), by=Y(s.price*bepQ);
+    g.fillStyle="rgba(57,255,20,.18)"; g.beginPath(); g.arc(bx,by,11,0,Math.PI*2); g.fill();
+    g.shadowColor="rgba(57,255,20,.9)"; g.shadowBlur=14;
+    g.fillStyle=C.bg; g.strokeStyle=C.neon; g.lineWidth=2.6;
+    g.beginPath(); g.arc(bx,by,5.5,0,Math.PI*2); g.fill(); g.stroke(); g.shadowBlur=0;
+    const flip = bx > W-125; g.textAlign = flip?"right":"left";
+    g.fillStyle=C.neon; g.font="800 11px system-ui";
+    g.fillText("BEP "+won(bepQ)+"건", bx+(flip?-11:11), by-9);
+    g.fillStyle=C.ink2; g.font="700 10px system-ui";
+    g.fillText(short(s.bepRev)+"원", bx+(flip?-11:11), by+5);
+  }
+}
+
+/* ===================== 시나리오 ===================== */
+let axis = "qty";
+let deltas = {cons:-20, base:0, aggr:20};
+function axisDefaults(){
+  deltas = (axis==="vc"||axis==="fc") ? {cons:20,base:0,aggr:-20} : {cons:-20,base:0,aggr:20};
+}
+function scenModel(d){
+  const o = {price:S.price, qtyD:S.qtyD, days:S.days, vw:S.vw, vp:S.vp, fix:S.fix};
+  const m = 1 + d/100;
+  if (axis==="qty") o.qtyD *= m;
+  else if (axis==="price") o.price *= m;
+  else if (axis==="vc"){ o.vw *= m; o.vp *= m; }
+  else if (axis==="fc") o.fix *= m;
+  return derive(o);
+}
+function axisValue(m){
+  if (axis==="qty")   return "하루 "+m.qtyD.toFixed(1).replace(/\.0$/,"")+"건";
+  if (axis==="price") return "단가 "+won(m.price)+"원";
+  if (axis==="vc")    return "건당 "+won(m.vcUnit)+"원";
+  return "월 "+short(m.fix)+"원";
+}
+function renderScen(){
+  const seg = $("axisSeg");
+  if (!seg.children.length){
+    Object.entries(AXES).forEach(([k,v]) => {
+      const b = document.createElement("button"); b.textContent = v; b.dataset.a = k;
+      b.onclick = () => { axis = k; axisDefaults(); renderScen(); if(tab==="scen") requestAnimationFrame(drawTornado); };
+      seg.appendChild(b);
+    });
+  }
+  [...seg.children].forEach(b => b.classList.toggle("on", b.dataset.a === axis));
+
+  const defs = [["cons","보수적",""],["base","기본","base"],["aggr","공격적",""]];
+  const box = $("scols"); box.innerHTML = "";
+  defs.forEach(([k,label,cls]) => {
+    const m = scenModel(deltas[k]);
+    const g = grade(m.safety);
+    const need = m.ok && m.days>0 ? Math.ceil(m.bepQty/m.days) : null;
+    const col = document.createElement("div");
+    col.className = "scol "+cls;
+    col.innerHTML =
+      '<div class="sh"><div class="sn">'+label+'</div>'+
+      (k==="base" ? '<div class="sd"><span style="color:var(--neon)">기준</span></div>'
+        : '<div class="sd"><input data-k="'+k+'" value="'+deltas[k]+'"><span>%</span></div>')+
+      '</div>'+
+      '<div class="sv">'+AXES[axis]+' · '+axisValue(m)+'</div>'+
+      '<div class="opl">예상 월 영업이익</div>'+
+      '<div class="op" style="color:'+(m.opProfit<0?C.red:C.neon)+'">'+(m.opProfit<0?"△":"")+short(Math.abs(m.opProfit))+'<span style="font-size:13px">원</span></div>'+
+      '<div class="srows">'+
+        '<div class="srow"><span>월 매출</span><b>'+short(m.revenue)+'원</b></div>'+
+        '<div class="srow"><span>BEP 매출</span><b>'+(m.ok?short(m.bepRev)+'원':'—')+'</b></div>'+
+        '<div class="srow"><span>안전한계율</span><b style="color:'+g.c+'">'+(isFinite(m.safety)?m.safety.toFixed(1)+'%':'—')+'</b></div>'+
+        '<div class="srow"><span>필요 일판매량</span><b>'+(need!==null?won(need)+'건':'—')+'</b></div>'+
+      '</div>';
+    box.appendChild(col);
+  });
+  box.querySelectorAll(".sd input").forEach(inp => {
+    inp.oninput = () => { deltas[inp.dataset.k] = pnum(inp.value); renderScenValues(); };
+    inp.onblur = () => renderScen();
+  });
+}
+function renderScenValues(){
+  const cols = $("scols").children;
+  [["cons",0],["base",1],["aggr",2]].forEach(([k,i]) => {
+    const m = scenModel(deltas[k]), g = grade(m.safety), col = cols[i];
+    if (!col) return;
+    const need = m.ok && m.days>0 ? Math.ceil(m.bepQty/m.days) : null;
+    col.querySelector(".sv").textContent = AXES[axis]+" · "+axisValue(m);
+    const op = col.querySelector(".op");
+    op.style.color = m.opProfit<0?C.red:C.neon;
+    op.innerHTML = (m.opProfit<0?"△":"")+short(Math.abs(m.opProfit))+'<span style="font-size:13px">원</span>';
+    const b = col.querySelectorAll(".srow b");
+    b[0].textContent = short(m.revenue)+"원";
+    b[1].textContent = m.ok?short(m.bepRev)+"원":"—";
+    b[2].textContent = isFinite(m.safety)?m.safety.toFixed(1)+"%":"—"; b[2].style.color = g.c;
+    b[3].textContent = need!==null?won(need)+"건":"—";
+  });
+}
+function sensitivity(){
+  const base = S.opProfit;
+  const mk = (k,d) => {
+    const o = {price:S.price,qtyD:S.qtyD,days:S.days,vw:S.vw,vp:S.vp,fix:S.fix}, m = 1+d/100;
+    if (k==="qty") o.qtyD*=m; else if (k==="price") o.price*=m;
+    else if (k==="vc"){o.vw*=m;o.vp*=m;} else o.fix*=m;
+    return derive(o).opProfit - base;
+  };
+  return Object.keys(AXES).map(k => ({k, label:AXES[k], up:mk(k,10), dn:mk(k,-10)}))
+    .sort((a,b) => Math.max(Math.abs(b.up),Math.abs(b.dn)) - Math.max(Math.abs(a.up),Math.abs(a.dn)));
+}
+function drawTornado(){
+  const cv = $("tornado"); if (!cv.clientWidth) return;
+  const data = sensitivity();
+  const dpr = window.devicePixelRatio||1, W = cv.clientWidth, H = 190;
+  cv.width = W*dpr; cv.height = H*dpr;
+  const g = cv.getContext("2d"); if (!g) return;
+  g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const L = 78, R = 14, T = 16, pw = W-L-R;
+  const rowH = (H-T-14)/data.length, cx = L + pw/2;
+  const maxV = Math.max(...data.flatMap(d => [Math.abs(d.up), Math.abs(d.dn)]), 1);
+  const X = v => cx + (v/maxV)*(pw/2 - 8);
+
+  g.strokeStyle=C.grid; g.lineWidth=1;
+  g.beginPath(); g.moveTo(cx,T-6); g.lineTo(cx,H-10); g.stroke();
+
+  data.forEach((d,i) => {
+    const y = T + i*rowH + rowH/2;
+    g.fillStyle=C.ink2; g.font="800 11.5px system-ui"; g.textAlign="right";
+    g.fillText(d.label, L-12, y+4);
+    [[d.dn,"-10%"],[d.up,"+10%"]].forEach(([v,tag]) => {
+      const x0 = cx, x1 = X(v), h = Math.min(15, rowH*0.34);
+      const yy = v>=0 ? y-h-1.5 : y+1.5;
+      g.fillStyle = v>=0 ? "rgba(57,255,20,.7)" : "rgba(255,59,92,.7)";
+      g.fillRect(Math.min(x0,x1), yy, Math.abs(x1-x0), h);
+      g.fillStyle = v>=0 ? C.neon : C.red; g.font="700 9.5px system-ui";
+      g.textAlign = v>=0 ? "left" : "right";
+      g.fillText(tag+" "+(v>=0?"+":"−")+short(Math.abs(v)), x1 + (v>=0?5:-5), yy+h-3.5);
+    });
+  });
+  g.fillStyle=C.ink3; g.font="700 9.5px system-ui"; g.textAlign="center";
+  g.fillText("현재 영업이익 "+short(S.opProfit)+"원", cx, H-2);
+
+  const top = data[0];
+  $("tornNote").textContent = "영업이익에 가장 큰 영향을 주는 변수는 "+top.label+"입니다. "
+    + top.label+"가 10% 개선되면 영업이익이 약 "+short(Math.abs(top.k==="vc"||top.k==="fc"?top.dn:top.up))
+    + "원 늘고, 10% 악화되면 그만큼 줄어듭니다. 관리 우선순위를 여기에 두세요.";
+}
+
+/* ===================== 목표 역산 ===================== */
+function renderGoal(){
+  const s = S, target = pnum($("target").value);
+  const need = s.fix + target;           // 필요 한계이익
+  const box = $("gcards"); if (!box) return;
+  const cards = [];
+
+  // 1) 수량으로
+  if (s.ok){
+    const qm = need/s.cmUnit, qd = qm/(s.days||1);
+    cards.push({t:"판매수량을 늘린다", big:won(Math.ceil(qd))+"<small> 건/일</small>",
+      sub:"월 "+won(Math.ceil(qm))+"건 필요 · 현재 "+won(s.qtyD)+"건/일 → <b style='color:"+(qd>s.qtyD?C.amber:C.neon)+"'>"
+        +(qd>s.qtyD?"+"+won(Math.ceil(qd-s.qtyD))+"건 증가":"이미 달성")+"</b>", ok:true, gap:Math.max(0,qd/Math.max(s.qtyD,1)-1)});
+  } else cards.push({t:"판매수량을 늘린다", big:"불가", sub:"건당 한계이익이 0 이하라 아무리 팔아도 이익이 나지 않습니다.", ok:false});
+
+  // 2) 단가로
+  const denom = 1 - s.vp/100;
+  if (s.qtyM > 0 && denom > 0){
+    const pNeed = (need/s.qtyM + s.vw)/denom;
+    cards.push({t:"판매단가를 올린다", big:won(pNeed)+"<small> 원</small>",
+      sub:"현재 "+won(s.price)+"원 → <b style='color:"+(pNeed>s.price?C.amber:C.neon)+"'>"
+        +(pNeed>s.price?"+"+won(pNeed-s.price)+"원 ("+((pNeed/s.price-1)*100).toFixed(1)+"% 인상)":"이미 달성")+"</b>",
+      ok:true, gap:Math.max(0,pNeed/Math.max(s.price,1)-1)});
+  } else cards.push({t:"판매단가를 올린다", big:"불가", sub:"판매수량 또는 변동비율(%) 설정을 확인해 주세요.", ok:false});
+
+  // 3) 변동비로
+  if (s.qtyM > 0){
+    const vcNeed = s.price - need/s.qtyM;
+    if (vcNeed >= 0){
+      cards.push({t:"변동비를 줄인다", big:won(vcNeed)+"<small> 원/건</small>",
+        sub:"현재 "+won(s.vcUnit)+"원 → <b style='color:"+(vcNeed<s.vcUnit?C.amber:C.neon)+"'>"
+          +(vcNeed<s.vcUnit?"−"+won(s.vcUnit-vcNeed)+"원 ("+((1-vcNeed/Math.max(s.vcUnit,1))*100).toFixed(1)+"% 절감)":"이미 달성")+"</b>",
+        ok:true, gap:Math.max(0,1-vcNeed/Math.max(s.vcUnit,1))});
+    } else cards.push({t:"변동비를 줄인다", big:"불가", sub:"변동비를 0원으로 만들어도 목표 이익에 도달하지 못합니다.", ok:false});
+  } else cards.push({t:"변동비를 줄인다", big:"불가", sub:"판매수량을 입력해 주세요.", ok:false});
+
+  // 4) 고정비로
+  const fNeed = s.cm - target;
+  if (fNeed >= 0){
+    cards.push({t:"고정비를 줄인다", big:short(fNeed)+"<small> 원/월</small>",
+      sub:"현재 "+short(s.fix)+"원 → <b style='color:"+(fNeed<s.fix?C.amber:C.neon)+"'>"
+        +(fNeed<s.fix?"−"+won(s.fix-fNeed)+"원 ("+((1-fNeed/Math.max(s.fix,1))*100).toFixed(1)+"% 절감)":"이미 달성")+"</b>",
+      ok:true, gap:Math.max(0,1-fNeed/Math.max(s.fix,1))});
+  } else cards.push({t:"고정비를 줄인다", big:"불가", sub:"고정비를 0원으로 만들어도 목표 이익에 도달하지 못합니다. 단가·수량·변동비를 함께 조정해야 합니다.", ok:false});
+
+  const feasible = cards.filter(c => c.ok && c.gap !== undefined);
+  const best = feasible.length ? feasible.reduce((a,b) => a.gap <= b.gap ? a : b) : null;
+
+  box.innerHTML = cards.map(c =>
+    '<div class="gc'+(c.ok?(c===best?" best":""):" imp")+'">'+
+      '<div class="gt"><i style="background:'+(c.ok?C.neon:C.red)+';box-shadow:0 0 8px '+(c.ok?C.neon:C.red)+'"></i>'+c.t+
+        (c===best?' <span style="color:'+C.neon+';font-size:10.5px">· 가장 가까운 길</span>':'')+'</div>'+
+      '<div class="gbig">'+c.big+'</div>'+
+      '<div class="gsub">'+c.sub+'</div>'+
+    '</div>').join("");
+}
+
+/* ===================== 리포트 ===================== */
+function simRow(label, o){
+  const m = derive(o);
+  return '<tr><td>'+label+'</td><td>'+(m.ok?short(m.bepRev)+'원':'—')+'</td><td style="color:'+(m.opProfit<0?C.red:C.neon)+'">'
+    +(m.opProfit<0?'△':'')+short(Math.abs(m.opProfit))+'원</td><td>'+(isFinite(m.safety)?m.safety.toFixed(1)+'%':'—')+'</td></tr>';
+}
+function renderKpiBox(){
+  const s = S, g = grade(s.safety);
+  $("docKpi").innerHTML = [
+    ["월 총매출액", short(s.revenue)+"원"],
+    ["변동비율", (s.vcRatio*100).toFixed(1)+"%"],
+    ["한계이익률", (s.cmRatio*100).toFixed(1)+"%"],
+    ["월 고정비", short(s.fix)+"원"],
+    ["손익분기점 매출액", s.ok?short(s.bepRev)+"원":"—"],
+    ["안전한계율", (isFinite(s.safety)?s.safety.toFixed(1)+"%":"—")+" ("+g.t+")"]
+  ].map(([a,b]) => '<div class="kb"><div class="a">'+a+'</div><div class="b">'+b+'</div></div>').join("");
+
+  const p = PRESETS[curKey];
+  $("docTitle").textContent = ($("mName").value||"○○상회")+" 손익구조 진단 및 개선 제안";
+  $("docMeta").textContent = [
+    "업종 "+p.label,
+    $("mCeo").value ? "대표 "+$("mCeo").value : null,
+    $("mCons").value ? "컨설턴트 "+$("mCons").value : null,
+    "작성일 "+($("mDate").value||"-")
+  ].filter(Boolean).join("   ·   ");
+}
+function generateReport(){
+  const s = S, p = PRESETS[curKey], g = grade(s.safety);
+  const name = $("mName").value || "해당 업체";
+  const [bl,bh] = p.bench;
+  const vr = s.vcRatio*100, fixRatio = s.revenue>0 ? s.fix/s.revenue*100 : 0;
+  const reach = (s.ok && s.qtyD>0) ? Math.ceil(s.bepQty/s.qtyD) : null;
+
+  /* --- 01 문제 정의 --- */
+  const probs = [];
+  if (!s.ok) probs.push(["건당 변동비 "+won(s.vcUnit)+"원이 판매단가 "+won(s.price)+"원 이상으로, <b>판매할수록 손실이 커지는 역마진 구조</b>", true]);
+  if (isFinite(s.safety) && s.safety < 0) probs.push(["계획 매출이 손익분기점에 "+won(s.bepRev-s.revenue)+"원 미달하여 <b>구조적 적자 상태</b>", true]);
+  else if (isFinite(s.safety) && s.safety < 10) probs.push(["안전한계율 "+s.safety.toFixed(1)+"%로, 매출이 소폭만 감소해도 즉시 적자 전환", true]);
+  if (vr > bh) probs.push(["변동비율 "+vr.toFixed(1)+"%로 "+p.label+" 통상 참고범위("+bl+"~"+bh+"%) 상단을 초과", false]);
+  if (fixRatio > 35) probs.push(["매출 대비 고정비 비중 "+fixRatio.toFixed(1)+"%로 고정비 부담이 큰 구조", false]);
+  if (reach && s.days>0 && reach > s.days*0.75) probs.push(["영업일 "+won(s.days)+"일 중 "+reach+"일을 본전 확보에 소진, 실질 이익 창출 기간은 "+Math.max(0,s.days-reach)+"일에 불과", false]);
+  if (!probs.length) probs.push(["현재 계획 기준 손익 구조는 안정적이며, 안전한계율 "+s.safety.toFixed(1)+"%로 완충 여력을 확보", false]);
+
+  $("sec1").innerHTML =
+    "<p>"+name+"("+p.label+")의 손익 구조를 분석한 결과, 판매단가 "+won(s.price)+"원 · 1일 "+won(s.qtyD)+"건 · 월 "+won(s.days)+
+    "일 영업 기준 <b>월 매출 "+won(s.revenue)+"원</b>이 산출된다. 여기서 변동비 "+won(s.varCost)+"원("+vr.toFixed(1)+
+    "%)을 차감한 한계이익은 "+won(s.cm)+"원이며, 월 고정비 "+won(s.fix)+"원을 반영한 <b>예상 영업이익은 "+
+    (s.opProfit<0?"△":"")+won(Math.abs(s.opProfit))+"원</b>이다.</p>"+
+    "<p>손익분기점 매출액은 <b>"+(s.ok?won(s.bepRev)+"원":"산출 불가")+"</b>, 안전한계율은 "+
+    (isFinite(s.safety)?s.safety.toFixed(1)+"%":"—")+"로 <b>'"+g.t+"'</b> 구간에 해당한다.</p>"+
+    "<ul>"+probs.map(([t,w]) => '<li'+(w?' class="warnli"':'')+'>'+t+'</li>').join("")+"</ul>";
+
+  /* --- 02 해결 과제 --- */
+  const tasks = [];
+  if (vr > bh || !s.ok) tasks.push(["원가 구조 개선", "변동비율을 "+vr.toFixed(1)+"% → "+Math.max(0,vr-3).toFixed(1)+"% 수준으로 3%p 낮춰 건당 한계이익을 확보한다."]);
+  if (fixRatio > 35) tasks.push(["고정비 경량화", "월 고정비 "+won(s.fix)+"원 중 10%("+won(s.fix*0.1)+"원)를 절감해 손익분기점을 낮춘다."]);
+  if (isFinite(s.safety) && s.safety < 30) tasks.push(["안전한계율 확보", "현재 "+s.safety.toFixed(1)+"%인 안전한계율을 30% 이상으로 끌어올려 매출 변동에 대한 완충 구간을 만든다."]);
+  if (tasks.length < 3) tasks.push(["객단가 관리", "판매단가 "+won(s.price)+"원을 5% 인상했을 때의 수요 저항을 검증하고, 가능하면 구성·패키지로 단가를 방어한다."]);
+  $("sec2").innerHTML = "<p>진단 결과에서 도출된 우선 과제는 다음과 같다.</p><ul>"+
+    tasks.slice(0,3).map((t,i) => "<li><b>과제 "+(i+1)+". "+t[0]+"</b> — "+t[1]+"</li>").join("")+"</ul>";
+
+  /* --- 03 해결 방안 --- */
+  const base = {price:S.price,qtyD:S.qtyD,days:S.days,vw:S.vw,vp:S.vp,fix:S.fix};
+  const vwCut = Math.max(0, S.vw - S.price*0.03);
+  $("sec3").innerHTML =
+    "<p>각 개선 레버를 단독으로 적용했을 때의 효과는 아래와 같다. 나머지 조건은 모두 현재와 동일하다고 가정한다.</p>"+
+    '<table class="simt"><thead><tr><th>개선 시나리오</th><th>BEP 매출액</th><th>영업이익</th><th>안전한계율</th></tr></thead><tbody>'+
+      '<tr class="cur"><td>현재 구조</td><td>'+(s.ok?short(s.bepRev)+'원':'—')+'</td><td>'+(s.opProfit<0?'△':'')+short(Math.abs(s.opProfit))+'원</td><td>'+(isFinite(s.safety)?s.safety.toFixed(1)+'%':'—')+'</td></tr>'+
+      simRow("변동비율 3%p 개선", {...base, vw:vwCut})+
+      simRow("고정비 10% 절감", {...base, fix:base.fix*0.9})+
+      simRow("판매단가 5% 인상", {...base, price:base.price*1.05})+
+      simRow("판매수량 10% 증대", {...base, qtyD:base.qtyD*1.1})+
+    '</tbody></table>'+
+    "<p style='margin-top:12px'>"+p.label+"에서 실행 가능한 구체적 수단은 다음과 같다.</p><ul>"+
+    p.levers.map(l => "<li>"+l+"</li>").join("")+"</ul>";
+
+  /* --- 04 실행 방안 --- */
+  const needQd = s.ok && s.days>0 ? Math.ceil(s.bepQty/s.days) : "—";
+  $("sec4").innerHTML =
+    "<ul>"+
+    "<li><b>1~30일 · 측정 기반 마련</b> — 품목별 원가표를 실측해 건당 변동비 "+won(s.vcUnit)+"원의 구성을 확정하고, 고정비 "+
+      ITEMS.f.length+"개 항목을 전수 점검해 즉시 해지·조정 가능한 계약을 선별한다. 일일 판매 기록을 시작한다.</li>"+
+    "<li><b>31~60일 · 구조 조정 실행</b> — 한계이익이 낮은 품목을 정리하고 상위 마진 품목 중심으로 구성을 재편한다. 판매단가 조정안을 시범 적용해 수요 반응을 확인한다.</li>"+
+    "<li><b>61~90일 · 재측정 및 고정화</b> — 동일 기준으로 손익분기점을 재산출해 개선 효과를 검증하고, 달성된 구조를 표준 운영 기준으로 고정한다.</li>"+
+    "</ul>"+
+    '<table class="simt" style="margin-top:14px"><thead><tr><th>관리지표(KPI)</th><th>현재</th><th>90일 목표</th><th>점검주기</th></tr></thead><tbody>'+
+      '<tr><td>변동비율</td><td>'+vr.toFixed(1)+'%</td><td>'+Math.max(0,vr-3).toFixed(1)+'%</td><td>주 1회</td></tr>'+
+      '<tr><td>월 고정비</td><td>'+short(s.fix)+'원</td><td>'+short(s.fix*0.9)+'원</td><td>월 1회</td></tr>'+
+      '<tr><td>일 평균 판매량</td><td>'+won(s.qtyD)+'건</td><td>'+(needQd==="—"?"—":won(Math.max(needQd, Math.ceil(s.qtyD*1.1)))+'건')+'</td><td>일 1회</td></tr>'+
+      '<tr><td>안전한계율</td><td>'+(isFinite(s.safety)?s.safety.toFixed(1)+'%':'—')+'</td><td>30% 이상</td><td>월 1회</td></tr>'+
+    '</tbody></table>'+
+    "<p style='margin-top:12px;font-size:11.5px;color:var(--ink3)'>※ 본 리포트의 수치는 입력된 계획값에 기반한 추정치이며, 업종 참고범위는 일반적인 통념 수준의 기준으로 실제는 업태·입지·규모에 따라 크게 달라질 수 있다.</p>";
+}
+
+/* ===================== 탭 ===================== */
+let tab = "diag";
+function buildTabs(){
+  const box = $("rtabs"); box.innerHTML = "";
+  TABS.forEach(([k,l]) => {
+    const b = document.createElement("button");
+    b.className = "rtab"+(k===tab?" on":""); b.dataset.t = k; b.textContent = l;
+    b.onclick = () => setTab(k);
+    box.appendChild(b);
+  });
+}
+function setTab(k){
+  tab = k;
+  document.querySelectorAll(".rtab").forEach(b => b.classList.toggle("on", b.dataset.t === k));
+  document.querySelectorAll(".rpane").forEach(p => p.classList.toggle("on", p.dataset.r === k));
+  if (k === "diag") requestAnimationFrame(drawChart);
+  if (k === "scen"){ renderScen(); requestAnimationFrame(drawTornado); }
+  if (k === "goal") renderGoal();
+  if (k === "rep"){ renderKpiBox(); if (!$("sec1").innerHTML.trim()) generateReport(); }
+}
+
+/* ===================== 단계 ===================== */
+let cur = 0; const MAX = 4;
+function buildSteps(){
+  const box = $("steps"); box.innerHTML = "";
+  STEP_LABELS.forEach((lb,i) => {
+    if (i){ const b=document.createElement("div"); b.className="bar"; b.dataset.b=i; b.innerHTML="<span></span>"; box.appendChild(b); }
+    const b = document.createElement("button"); b.className="st"; b.dataset.s=i;
+    b.innerHTML = '<span class="dot">'+(i+1)+'</span><span class="lb">'+lb+'</span>';
+    b.onclick = () => go(i);
+    box.appendChild(b);
+  });
+}
+function go(i){
+  cur = Math.max(0, Math.min(MAX, i));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", +p.dataset.p === cur));
+  document.querySelectorAll(".st").forEach(b => {
+    const n = +b.dataset.s;
+    b.classList.toggle("on", n === cur); b.classList.toggle("done", n < cur);
+    b.querySelector(".dot").innerHTML = n < cur ? "✓" : (n+1);
+  });
+  document.querySelectorAll(".bar").forEach(b => b.classList.toggle("fill", +b.dataset.b <= cur));
+  $("btnPrev").disabled = cur === 0;
+  $("btnNext").textContent = cur === MAX ? "처음부터 다시 →" : "다음 →";
+  $("nav").classList.toggle("wide", cur === MAX);
+  window.scrollTo({top:0, behavior:"smooth"});
+  if (cur === MAX) setTab(tab);
+}
+$("btnPrev").onclick = () => go(cur-1);
+$("btnNext").onclick = () => { cur === MAX ? go(0) : go(cur+1); };
+function printReport(){
+  go(MAX); setTab("rep");
+  if (!$("sec1").innerHTML.trim()) generateReport();
+  setTimeout(() => window.print(), 450);
+}
+$("btnPrint").onclick = printReport;
+$("btnPrint2").onclick = printReport;
+$("btnRegen").onclick = () => { generateReport(); renderKpiBox(); };
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && cur < MAX && e.target.tagName !== "DIV"){ e.preventDefault(); go(cur+1); }
+});
+window.addEventListener("resize", () => {
+  if (cur !== MAX) return;
+  if (tab === "diag") drawChart();
+  if (tab === "scen") drawTornado();
+});
+
+/* ===================== 초기화 ===================== */
+Object.entries(PRESETS).forEach(([k,p]) => {
+  const b = document.createElement("button");
+  b.className = "ind"; b.dataset.k = k;
+  b.innerHTML =
+    '<div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ICON[k]+'</svg></div>'+
+    '<div class="nm">'+p.label+'</div><div class="ds">'+p.desc+'</div>';
+  b.onclick = () => { loadPreset(k); $("sec1").innerHTML=""; setTimeout(()=>go(1), 180); };
+  $("inds").appendChild(b);
+});
+["varItems","fixItems"].forEach((id,idx) => {
+  const b = document.createElement("button");
+  b.className = "addit"; b.textContent = "+ 항목 추가";
+  b.onclick = () => { addItem($(id), "", 0, "won", idx===0); calc(); };
+  $(id).appendChild(b);
+});
+["price","qty","days"].forEach(id => money($(id), false));
+money($("target"), false);
+$("target").addEventListener("input", () => { $("targetRange").value = Math.min(20000000, pnum($("target").value)); renderGoal(); });
+$("targetRange").addEventListener("input", e => { $("target").value = Number(e.target.value).toLocaleString("ko-KR"); renderGoal(); });
+["mName","mCeo","mCons","mDate"].forEach(id => $(id).addEventListener("input", renderKpiBox));
+$("mDate").value = new Date().toLocaleDateString("ko-KR");
+
+buildSteps(); buildTabs(); loadPreset("food"); go(0);
+</script>
+</body>
+</html>
